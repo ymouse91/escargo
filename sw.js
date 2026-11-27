@@ -1,4 +1,4 @@
-const CACHE = 'etanaralli-v1.1.1';
+const CACHE = 'etanaralli-v1.1.2';
 const FILES = ['./', './index.html', './style.css', './compact.css', './app.mjs', './engine.mjs', './art.mjs', './version.mjs', './gestures.mjs', './manifest.webmanifest', './assets/icon.svg', './assets/icon-192.png', './assets/icon-512.png', './assets/garden-floor.svg'];
 self.addEventListener('install', event => { event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES))); });
 self.addEventListener('activate', event => { event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('etanaralli-') && key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim())); });

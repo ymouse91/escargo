@@ -102,3 +102,7 @@ html, body, .app-shell, dialog { touch-action: manipulation; }
 
 .version-badge { font-size: 12px; font-weight: 700; color: #5d6f50; white-space: nowrap; }
 .app-shell * { touch-action: manipulation; }
+
+/* Bottom-edge ornaments stay visible and away from the central caption. */
+.garden-scenery .garden-flower { position: absolute; left: 22%; bottom: 1px; width: 28px; height: 29px; }
+.garden-scenery .garden-mushroom { position: absolute; right: 10%; bottom: 1px; width: 36px; height: 27px; }

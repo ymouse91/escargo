@@ -1,6 +1,6 @@
 # Etanaralli
 
-Versio **1.1.1** näkyy pelin yläpalkissa. iPadin kaksoisnapautuszoomausta estetään CSS:n lisäksi kosketustapahtumien varmistuksella. Nipistyszoomaus säilyy. Fyysisen iPadin Safari-versio voi vaikuttaa eleisiin, joten laitteen testi on edelleen tarpeen.
+Versio **1.1.2** näkyy pelin yläpalkissa. iPadin kaksoisnapautuszoomausta estetään CSS:n lisäksi kosketustapahtumien varmistuksella. Nipistyszoomaus säilyy. Fyysisen iPadin Safari-versio voi vaikuttaa eleisiin, joten laitteen testi on edelleen tarpeen.
 
 Suomenkielinen, samalla laitteella pelattava noppakilpailu Reiner Knizian Escar-GO!:n peruspelin pohjalta. Itsenäinen, epävirallinen toteutus ja oma SVG-kuvitus. Ei käytä julkaisijan kuvitusta, logoja tai muita pelistä kopioituja aineistoja.
 

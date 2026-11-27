@@ -30,7 +30,7 @@
   .panel-heading .eyebrow, .tiny-leaf { display: none; }
   .panel-heading h2 { margin: 0; font-size: 18px; }
   .track-tag { display: block; font-size: 12px; padding: 5px 9px; }
-  .garden { min-height: 0; padding: 22px 16px 24px; margin: 0 10px; }
+  .garden { min-height: 0; padding: 22px 16px 32px; margin: 0 10px; }
   .race-grid { height: 100%; grid-template-rows: repeat(3, minmax(0, 1fr)); }
   .space-number { font-size: 21px; }
   .start-space > .space-number { font-size: 10px; }
@@ -94,7 +94,7 @@
   .players, .players[style*="3"], .players[style*="4"], .players[style*="5"], .players[style*="6"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .players[style*="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .player-card, .players[style*="3"] .player-card, .players[style*="5"] .player-card, .players[style*="6"] .player-card { height: 64px; }
-  .garden { padding: 20px 10px 24px; margin: 0 8px; }
+  .garden { padding: 20px 10px 32px; margin: 0 8px; }
   .die { width: 43px; height: 48px; font-size: 29px; }
   .console-main { gap: 12px; }
   .turn-copy h3 { font-size: 18px; }
@@ -113,7 +113,7 @@
   .ladder-panel { grid-template-rows: 38px minmax(0, 1fr) 34px; }
   .ladder { gap: 4px; }
   .ladder-hint { font-size: 11px; margin-top: 3px; }
-  .garden { padding-top: 14px; padding-bottom: 17px; }
+  .garden { padding-top: 14px; padding-bottom: 32px; }
   .garden-caption { display: none; }
   .turn-console { padding: 6px 12px; grid-template-rows: minmax(0, 1fr) 60px; gap: 4px; }
   .turn-copy h3 { font-size: 18px; }
