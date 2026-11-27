@@ -119,3 +119,31 @@ test('two-player pair on zero still counts as present; only the opponent is bump
   assert.equal(s.players[0].position,5);
   assert.ok(s.pairs.filter(p=>p.owner===0).every(p=>p.rung===null));
 });
+
+function aiSituation(positions, dice, phase='bust', type='balanced') {
+  const s=start(positions.length); s.players.forEach((p,i)=>{p.position=positions[i];p.type=type;});
+  s.phase=phase;s.dice=dice;s.rolls=2;return s;
+}
+test('all AI temperaments save both strawberries in the opening and a close middle game',()=>{
+  for(const type of ['cautious','balanced','bold'])for(const positions of [[0,1,3],[4,6,5],[10,12,11],[14,16,15]]){
+    const s=aiSituation(positions,['X',7],'bust',type);
+    assert.deepEqual(aiAction(s),{type:'BUST'});
+    assert.deepEqual(s.players[0].tokens,{zero:true,reroll:true});
+  }
+});
+test('AI can use a valuable strawberry in the finish fight',()=>{
+  const s=aiSituation([19,20,18],['X',7]);
+  assert.deepEqual(aiAction(s),{type:'ZERO'});
+});
+test('AI removes a leader about to finish instead of taking an unprotected high rung',()=>{
+  const s=aiSituation([7,19,8],[7,'X'],'choose');
+  s.pairs[1]={...s.pairs[1],rung:3,dice:[6,4]};
+  s.pairs[2]={...s.pairs[2],rung:5,dice:[6,7]};
+  const action=aiAction(s);
+  assert.equal(action.type,'PLACE');assert.ok(action.rung<3);
+  assert.equal(step(s,action).pairs[1].rung,null);
+});
+test('AI favors the safest sufficient rung when only one step from the finish',()=>{
+  const s=aiSituation([20,14,12],[6,7],'choose');
+  assert.deepEqual(aiAction(s),{type:'PLACE',rung:1});
+});

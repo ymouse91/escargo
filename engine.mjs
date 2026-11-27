@@ -75,30 +75,70 @@ function performRoll(s, random) {
     if (double) move(s, s.dice[0]);
   }
 }
+const OUTCOMES = FACES[0].flatMap(a => FACES[1].map(b => [a, b]));
+const THREATS = new Map(OUTCOMES.map(dice => [total(dice), OUTCOMES.filter(other => total(other) >= total(dice)).length / 36]));
+
+function bestPlacement(s, dice) {
+  const p = player(s), value = total(dice);
+  const available = [0, 1, 2, 3, 4, 5].filter(r => r === 0 || !s.pairs.some(pair => pair.rung === r));
+  const leader = Math.max(...s.players.map(q => q.position));
+  const ownOther = s.players.length === 2 ? s.pairs.find(pair => pair.owner === s.current && pair.rung !== null) : null;
+  return available.map(rung => {
+    const lowerOpen = available.filter(r => r < rung).length;
+    // Survival is an estimate: opponents may reroll and choose among free rungs.
+    const exposure = Math.min(.95, THREATS.get(value) * Math.min(1, lowerOpen / 3) * 1.15);
+    const survival = rung === 0 ? 1 : (1 - exposure) ** (s.players.length - 1);
+    const steps = rung + (ownOther?.rung ?? 0);
+    const progress = Math.min(steps, 21 - p.position) * survival;
+    const winChance = steps >= 21 - p.position && (s.players.length !== 2 || ownOther) ? 5 * survival : 0;
+    const removals = bumpedPairs(s, rung, value).reduce((score, pair) => {
+      const opponent = s.players[pair.owner];
+      const opponentPairs = s.pairs.filter(other => other.owner === pair.owner && other.rung !== null);
+      const nextSteps = opponentPairs.reduce((sum, other) => sum + other.rung, 0);
+      const canScore = s.players.length !== 2 || opponentPairs.length === 2;
+      const urgency = canScore && opponent.position + nextSteps >= 21 ? 8 : opponent.position === leader ? 1.6 : .7;
+      return score + urgency * Math.min(pair.rung, 21 - opponent.position) * .45;
+    }, 0);
+    // In two-player mode a first pair also creates a chance to complete the pair next turn.
+    const setup = s.players.length === 2 && !ownOther ? 1.1 * survival : 0;
+    return { rung, score: progress + winChance + removals + setup };
+  }).sort((a, b) => b.score - a.score || a.rung - b.rung)[0];
+}
+
+function nextRollValue(s) {
+  const p = player(s);
+  return OUTCOMES.reduce((sum, dice) => {
+    const xs = dice.filter(face => face === 'X').length;
+    if (xs) return sum - Math.min(p.position, xs);
+    const bonus = dice[0] === dice[1] ? dice[0] : 0;
+    if (p.position + bonus >= 21) return sum + 16;
+    return sum + bonus + bestPlacement(s, dice).score;
+  }, 0) / 36;
+}
+
 export function aiAction(s) {
   const p = player(s);
   if (s.phase === 'ready') return { type: 'START' };
   if (s.phase === 'roll') return { type: 'ROLL' };
   if (s.phase === 'bust') {
-    if (p.tokens.zero && total(s.dice) >= (p.type === 'bold' ? 30 : 40)) return { type: 'ZERO' };
-    if (p.tokens.reroll) return { type: 'REROLL' };
-    if (p.tokens.zero) return { type: 'ZERO' };
+    const positions = s.players.map(q => q.position), leader = Math.max(...positions);
+    const spread = leader - Math.min(...positions);
+    // Keep the two one-use resources during the opening and a close middle game.
+    if (leader < 7 || (spread <= 4 && leader < 17)) return { type: 'BUST' };
+    const penalty = Math.min(p.position, s.dice.filter(face => face === 'X').length);
+    const reserve = leader >= 17 ? 1.4 : 2.8;
+    const choices = [];
+    if (p.tokens.zero) choices.push({ type: 'ZERO', gain: bestPlacement(s, s.dice).score + penalty });
+    if (p.tokens.reroll) choices.push({ type: 'REROLL', gain: nextRollValue(s) + penalty });
+    choices.sort((a, b) => b.gain - a.gain);
+    if (choices[0]?.gain >= reserve) return { type: choices[0].type };
     return { type: 'BUST' };
   }
   if (s.phase !== 'choose') return null;
-  const value = total(s.dice), candidates = legalRungs(s).map(rung => {
-    // Exact one-roll threat, mixed with temperament: opponents can choose to reroll.
-    let danger = 0;
-    for (const a of FACES[0]) for (const b of FACES[1]) if (total([a, b]) >= value) danger++;
-    const lowerOpen = legalRungs(s).filter(r => r < rung).length;
-    const opponents = s.players.length === 2 ? 1 : s.players.length - 1;
-    const riskWeight = p.type === 'cautious' ? 1.25 : p.type === 'bold' ? .55 : .9;
-    const survival = Math.max(.08, (1 - danger / 36 * Math.min(1, lowerOpen / 3) * riskWeight) ** opponents);
-    const extraPair = s.players.length === 2 && s.pairs.some(q => q.owner === s.current && q.rung !== null) ? 1.3 : 0;
-    return { rung, score: (rung + extraPair) * survival + bumpedPairs(s, rung).length * .8 + (rung >= 21 - p.position ? 1.4 * survival : 0) };
-  }).sort((a, b) => b.score - a.score || a.rung - b.rung);
-  const threshold = p.type === 'cautious' ? 30 : p.type === 'bold' ? 62 : 48;
-  const maxRolls = p.type === 'cautious' ? 2 : p.type === 'bold' ? 6 : 3;
-  if (value < threshold && s.rolls < maxRolls && candidates[0].score < (p.type === 'bold' ? 3.1 : 2.2)) return { type: 'ROLL' };
-  return { type: 'PLACE', rung: candidates[0].rung };
+  const best = bestPlacement(s, s.dice);
+  const appetite = p.type === 'cautious' ? .72 : p.type === 'bold' ? 1.3 : 1;
+  const behind = Math.max(...s.players.map(q => q.position)) - p.position;
+  const catchUp = behind >= 6 ? .2 : 0;
+  if (total(s.dice) < 76 && nextRollValue(s) * (appetite + catchUp) > best.score + .12) return { type: 'ROLL' };
+  return { type: 'PLACE', rung: best.rung };
 }

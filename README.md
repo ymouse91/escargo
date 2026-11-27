@@ -1,6 +1,6 @@
 # Etanaralli
 
-Versio **1.1.6** näkyy pelin yläpalkissa. iPadin kaksoisnapautuszoomausta estetään CSS:n lisäksi kosketustapahtumien varmistuksella. Nipistyszoomaus säilyy. Fyysisen iPadin Safari-versio voi vaikuttaa eleisiin, joten laitteen testi on edelleen tarpeen.
+Versio **1.2.0** näkyy pelin yläpalkissa. iPadin kaksoisnapautuszoomausta estetään CSS:n lisäksi kosketustapahtumien varmistuksella. Nipistyszoomaus säilyy. Fyysisen iPadin Safari-versio voi vaikuttaa eleisiin, joten laitteen testi on edelleen tarpeen.
 
 Noppien 0,65 sekunnin heittoanimaatio on aina päällä, jotta jokainen heitto on helppo havaita. Aiempi animaatiokytkin ja sen tallennettu asetus eivät enää vaikuta heittoihin.
 
@@ -55,6 +55,14 @@ Uusintamansikka käsitellään sääntökirjan sanamuodon ”ignore that result 
 30 ruudun erikoisrata, 0–6-tikapuut ja Aslimetric-lisäosa eivät sisälly ensimmäiseen versioon. Myöskään viimeisen sijan perääntymissuojaa ei ole: v8-sääntökirja ei sisällä sitä. Verkkomoninpeliä ei ole.
 
 ## Rakenne
+
+### Tekoälyn päätökset versiosta 1.2.0 alkaen
+
+Tekoäly säästää mansikat, kun kärki ei vielä ole ruudussa 7. Myös tasaisessa keskivaiheessa (kaikki enintään neljän ruudun sisällä toisistaan ja kärki ennen ruutua 17) se hyväksyy epäonnistumisen. Muulloin se vertaa mansikan tuomaa arvioitua hyötyä resurssin säästämiseen; loppukirissä käyttökynnys laskee.
+
+Jatkoheiton arvio käy läpi kaikki 36 yhtä todennäköistä noppatulosta, epäonnistumisrangaistukset ja tuplien välittömän etenemisen. Porrasvalinta huomioi arvioidun säilymistodennäköisyyden, vastustajien poistettavat tulokset, maalin läheisyyden ja kaksinpelin parien täydentämisen. Maaliin riittävää suuremmasta etenemisestä ei anneta lisäarvoa. Kärkipelaajan välittömän voittomahdollisuuden estäminen saa erityisen painon. Riskiprofiili ja oma takamatka vaikuttavat jatkoheiton kynnykseen.
+
+Arviot eivät ole täydellistä vastustajien pelin simulointia: vastustajien uusintaheitot ja valinnat arvioidaan heuristiikalla. Mansikoiden säästämisrajat ovat tietoisia, säädettäviä strategiapäätöksiä.
 
 - `engine.mjs`: käyttöliittymästä riippumaton pelitila, säännöt, sallitut siirrot ja tekoäly.
 - `app.mjs`: näkymä, pelaaja-asetukset, vuorojen ajoitus ja paikallinen tallennus.
