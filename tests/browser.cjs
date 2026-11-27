@@ -18,7 +18,7 @@ async function verifyDoubleTapGuard(page) {
     return {first,second,pinch,afterPinch};
   });
   assert.deepEqual(canceled,{first:false,second:true,pinch:false,afterPinch:false});
-  assert.equal(await page.locator('#app-version').textContent(),'v1.1.4');
+  assert.equal(await page.locator('#app-version').textContent(),'v1.1.5');
 }
 (async()=>{
   await fs.mkdir('test-results',{recursive:true});

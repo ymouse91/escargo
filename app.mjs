@@ -5,18 +5,6 @@ import { installDoubleTapGuard } from './gestures.mjs';
 const $ = id => document.getElementById(id);
 $('app-version').textContent = `v${VERSION}`;
 installDoubleTapGuard(document.querySelector('.app-shell'));
-let motionEnabled = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-try { const saved = localStorage.getItem('etanaralli-dice-motion'); if (saved !== null) motionEnabled = saved === 'on'; } catch {}
-function updateMotionButton() {
-  $('motion-button').textContent = motionEnabled ? 'Nopat: liike päällä' : 'Nopat: liike pois';
-  $('motion-button').setAttribute('aria-pressed', String(motionEnabled));
-}
-$('motion-button').addEventListener('click', () => {
-  motionEnabled = !motionEnabled;
-  try { localStorage.setItem('etanaralli-dice-motion', motionEnabled ? 'on' : 'off'); } catch {}
-  updateMotionButton();
-});
-updateMotionButton();
 const escape = text => String(text).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const STORAGE = 'etanaralli-game-v1';
 const placedDice = dice => orderedDice(dice).map(face => face === 'X' ? 0 : face);
@@ -41,7 +29,7 @@ function roll(action = { type: 'ROLL' }) {
   rolling = true; clearTimeout(aiTimer);
   const dice = document.querySelector('.dice-pair');
   dice?.classList.add('rolling');
-  if (motionEnabled) dice?.querySelectorAll('.die').forEach((die, index) => {
+  dice?.querySelectorAll('.die').forEach((die, index) => {
     const direction = index === 0 ? 1 : -1;
     die.animate([
       { transform: `translateY(0) rotate(${direction * -6}deg)` },
@@ -53,7 +41,7 @@ function roll(action = { type: 'ROLL' }) {
     ], { duration: 650, easing: 'ease-in-out' });
   });
   document.querySelectorAll('.turn-console button, .log-rung').forEach(button => button.disabled = true);
-  setTimeout(() => { rolling = false; dispatch(action); }, motionEnabled ? 650 : 0);
+  setTimeout(() => { rolling = false; dispatch(action); }, 650);
 }
 function render() {
   const p = state.players[state.current], human = p.type === 'human', canPlace = started && human && state.phase === 'choose';
