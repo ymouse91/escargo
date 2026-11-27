@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#173e32">
+  <meta name="description" content="Etanaralli – iloinen noppakilpailu ihmisille ja tekoälyille. Pelaa yhdessä samalla laitteella.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./compact.css">
+  <title>Etanaralli · Valmiina, etanat, nyt!</title>
+</head>
+<body>
+  <svg class="svg-definitions" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+    <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope=".09"/></feComponentTransfer><feBlend in="SourceGraphic" mode="multiply"/></filter>
+  </defs></svg>
+  <div class="app-shell">
+    <header class="site-header">
+      <a class="wordmark" href="./" aria-label="Etanaralli, etusivu"><span class="brand-snail" id="brand-snail"></span><span>ETANA<span class="wordmark-accent">RALLI</span><small>PIENET ETANAT. SUURET PANOKSET.</small></span></a>
+      <nav aria-label="Pelin valikko"><span class="version-badge" id="app-version" aria-label="Pelin versio">v1.1.0</span><span class="local-badge"><span></span> Yhdessä samalla laitteella</span><button class="quiet-button" id="rules-button"><span aria-hidden="true">?</span> Peliohjeet</button><button class="quiet-button" id="new-game-button">Uusi peli</button></nav>
+    </header>
+    <main>
+      <section class="intro" aria-labelledby="game-title"><div><div class="eyebrow">NOPAT ESIIN, SARVET PYSTYYN</div><h1 id="game-title">Valmiina, etanat, <em>nyt!</em></h1><p>Heitä rohkeasti. Kiipeä korkealle. Pidä kiinni paikastasi.</p></div><div class="race-stamp"><span class="stamp-flower" aria-hidden="true">✿</span><div>PUUTARHAN<br><strong>suuri kilpailu</strong></div></div></section>
+      <div class="game-layout">
+        <section class="race-panel" aria-labelledby="track-title">
+          <div class="panel-heading"><div><span class="eyebrow">KILPARATA</span><h2 id="track-title">Kierros puutarhassa</h2></div><span class="track-tag">20 ruutua <span aria-hidden="true">·</span> Perusrata</span></div>
+          <div class="garden" id="garden"><div class="garden-scenery" id="scenery" aria-hidden="true"></div><div class="race-grid" id="race-grid" aria-label="Kilparata"></div><div class="garden-caption"><span aria-hidden="true">✿</span> Hitaasti hyvä tulee. Tai sitten ei.</div></div>
+          <div class="turn-console" id="turn-console"></div>
+        </section>
+        <section class="ladder-panel" aria-labelledby="ladder-title"><div class="panel-heading"><div><span class="eyebrow">PAIKKA AURINGOSSA</span><h2 id="ladder-title">Noppatikapuut</h2></div><span class="tiny-leaf" aria-hidden="true">❧</span></div><p class="ladder-description">Korkeammalta pääsee pidemmälle.<br>Jos vain pysyt kyydissä.</p><div id="ladder" class="ladder"></div><p class="ladder-hint" id="ladder-hint">Sijoitus poistaa ylempien portaiden yhtä suuret ja pienemmät vastustajien tulokset.</p></section>
+      </div>
+      <section class="players-section" aria-labelledby="players-title"><div class="section-label"><h2 id="players-title">Kilpakumppanit</h2><span id="round-label">Puutarha odottaa kilpailijoita</span></div><div class="players" id="players"></div></section>
+      <section class="event-strip" aria-label="Pelin tapahtumat"><span class="event-icon" aria-hidden="true">✦</span><p id="latest-event" role="status" aria-live="polite">Tervetuloa puutarhan suureen kilpailuun!</p><button class="text-button" id="log-button">Tapahtumat</button></section>
+    </main>
+    <footer><span>OMAAN TAHTIIN, HYVÄSSÄ SEURASSA.</span><span>Reiner Knizian Escar-GO!:n pelimekaniikan pohjalta · Epävirallinen toteutus</span></footer>
+  </div>
+  <dialog id="setup-dialog" aria-labelledby="setup-title"><form id="setup-form"><div class="dialog-heading"><span class="eyebrow">TERVETULOA PUUTARHAAN</span><h2 id="setup-title">Ketkä lähtevät viivalle?</h2><p>Ihmisiä, tekoälyjä tai sopivasti molempia.</p></div><label class="count-label" for="player-count">Pelaajia <select id="player-count"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label><div id="player-settings"></div><p class="setup-note" id="setup-note"></p><div class="dialog-actions"><button type="button" class="secondary-button" id="cancel-setup">Takaisin peliin</button><button class="primary-button" type="submit">Lähdetään kilpailemaan!</button></div></form></dialog>
+  <dialog id="rules-dialog" aria-labelledby="rules-title"><div class="dialog-heading"><span class="eyebrow">NÄIN PELAAT</span><h2 id="rules-title">Vähän tuuria. Sopivasti pokkaa.</h2></div><div class="rules-body"><p><strong>Tavoite:</strong> ylitä maaliviiva ensimmäisenä. Ruutu 20 on vielä radalla; maali on sen jälkeen.</p><ol><li><strong>Lunasta paikkasi.</strong> Vuoron alussa laudalla säilyneet noppasi vievät etanaasi portaan numeron verran eteenpäin.</li><li><strong>Heitä molemmat nopat.</strong> Suurempi numero tulee kymmeniksi. Esimerkiksi 6 ja 4 on 64. Voit heittää uudelleen niin monta kertaa kuin uskallat.</li><li><strong>Varo X:ää.</strong> Ensimmäisessä heitossa X on 0. Myöhemmin X päättää vuoron ja peruuttaa yhden ruudun per X, ellei mansikka pelasta.</li><li><strong>Tuplat kiidättävät.</strong> 11, 22 ja 33 antavat heti 1, 2 tai 3 askelta. Voit silti jatkaa heittämistä.</li><li><strong>Valitse porras.</strong> Sijoita hyväksytty tulos vapaalle portaalle. Ylempien portaiden yhtä suuret ja pienemmät vastustajien noppaparit poistetaan kokonaan tikapuilta ja palautetaan omistajilleen. Nollaportaalle mahtuvat kaikki.</li></ol><h3>Kaksi erilaista mansikkaa</h3><p><strong>X = 0:</strong> muuttaa epäonnistuneen heiton kaikki X:t nolliksi. Voit sijoittaa tai jatkaa.<br><strong>Uusinta:</strong> mitätöi viimeisen heiton ja heittää uudelleen. Myös heiton tuplaliike mitätöidään. Kumpikin mansikka on kertakäyttöinen.</p><h3>Kaksinpeli</h3><p>Kummallakin on yksi etana ja kaksi noppaparia. Etenet vasta, kun molemmat parit ovat vuorosi alussa tikapuilla: saat portaiden summan ja otat molemmat parit takaisin. Jos vain yksi pari on laudalla, se jää sinne ja heität toista. Et poista omia noppiasi tikapuilta sijoituksella.</p><h3>Tekoälyjen luonteet</h3><p><strong>Varovainen</strong> turvaa tuloksensa. <strong>Tasapainoinen</strong> puntaroi tilanteen. <strong>Uhkarohkea</strong> tavoittelee korkeita portaita ja vastustajien tulosten poistamista. Kaikki pelaavat samoilla säännöillä.</p><p class="source-note">Perusrata perustuu julkaisijan sääntökirjaan v8 (sivut 3–8 ja 11). Viimeisen sijan perääntymissuoja ei kuulu tähän sääntöversioon. Erikoisrata ja lisäosa eivät vielä sisälly peliin. <a href="https://drive.google.com/file/d/1SLYSQdaYfaPqI3ATDzT3OeApRwXYtUQq/view" target="_blank" rel="noopener">Julkaisijan säännöt</a></p></div><div class="dialog-actions"><button class="primary-button" id="close-rules">Nyt osaan!</button></div></dialog>
+  <dialog id="log-dialog" aria-labelledby="log-title"><div class="dialog-heading"><span class="eyebrow">PUUTARHASSA TAPAHTUU</span><h2 id="log-title">Kilpailun kulku</h2></div><ol id="event-log" class="event-log"></ol><div class="dialog-actions"><button class="primary-button" id="close-log">Takaisin radalle</button></div></dialog>
+  <dialog id="winner-dialog" aria-labelledby="winner-title"><div id="winner-content"></div><div class="dialog-actions"><button class="secondary-button" id="view-board">Katso lopputilanne</button><button class="primary-button" id="play-again">Uusi kilpailu</button></div></dialog>
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>

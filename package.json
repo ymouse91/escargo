@@ -1,0 +1,11 @@
+{
+  "name": "etanaralli",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "test": "node --test tests/engine.test.mjs",
+    "test:browser": "node tests/browser.cjs"
+  }
+}
