@@ -5,6 +5,18 @@ import { installDoubleTapGuard } from './gestures.mjs';
 const $ = id => document.getElementById(id);
 $('app-version').textContent = `v${VERSION}`;
 installDoubleTapGuard(document.querySelector('.app-shell'));
+let motionEnabled = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+try { const saved = localStorage.getItem('etanaralli-dice-motion'); if (saved !== null) motionEnabled = saved === 'on'; } catch {}
+function updateMotionButton() {
+  $('motion-button').textContent = motionEnabled ? 'Nopat: liike päällä' : 'Nopat: liike pois';
+  $('motion-button').setAttribute('aria-pressed', String(motionEnabled));
+}
+$('motion-button').addEventListener('click', () => {
+  motionEnabled = !motionEnabled;
+  try { localStorage.setItem('etanaralli-dice-motion', motionEnabled ? 'on' : 'off'); } catch {}
+  updateMotionButton();
+});
+updateMotionButton();
 const escape = text => String(text).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const STORAGE = 'etanaralli-game-v1';
 const placedDice = dice => orderedDice(dice).map(face => face === 'X' ? 0 : face);
@@ -29,8 +41,19 @@ function roll(action = { type: 'ROLL' }) {
   rolling = true; clearTimeout(aiTimer);
   const dice = document.querySelector('.dice-pair');
   dice?.classList.add('rolling');
+  if (motionEnabled) dice?.querySelectorAll('.die').forEach((die, index) => {
+    const direction = index === 0 ? 1 : -1;
+    die.animate([
+      { transform: `translateY(0) rotate(${direction * -6}deg)` },
+      { transform: `translateY(-9px) rotate(${direction * -28}deg)`, offset: .2 },
+      { transform: `translateY(3px) rotate(${direction * 25}deg)`, offset: .4 },
+      { transform: `translateY(-6px) rotate(${direction * -23}deg)`, offset: .6 },
+      { transform: `translateY(2px) rotate(${direction * 17}deg)`, offset: .8 },
+      { transform: `translateY(0) rotate(${direction * -6}deg)` }
+    ], { duration: 650, easing: 'ease-in-out' });
+  });
   document.querySelectorAll('.turn-console button, .log-rung').forEach(button => button.disabled = true);
-  setTimeout(() => { rolling = false; dispatch(action); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 400);
+  setTimeout(() => { rolling = false; dispatch(action); }, motionEnabled ? 650 : 0);
 }
 function render() {
   const p = state.players[state.current], human = p.type === 'human', canPlace = started && human && state.phase === 'choose';
