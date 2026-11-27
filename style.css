@@ -108,3 +108,7 @@ html, body, .app-shell, dialog { touch-action: manipulation; }
 .garden-scenery .garden-mushroom { position: absolute; right: 10%; bottom: 1px; width: 36px; height: 27px; }
 
 @media(max-width:650px){.site-header{flex-wrap:wrap;gap:4px}.site-header nav{width:100%;justify-content:space-between;gap:8px}#motion-button{font-size:12px}}
+
+/* Turn only the illustration; keep the name readable. */
+.racer.facing-left > svg { transform: scaleX(-1); }
+.current-racer.facing-left::after { left: 28%; }

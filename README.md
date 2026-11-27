@@ -1,6 +1,6 @@
 # Etanaralli
 
-Versio **1.1.5** näkyy pelin yläpalkissa. iPadin kaksoisnapautuszoomausta estetään CSS:n lisäksi kosketustapahtumien varmistuksella. Nipistyszoomaus säilyy. Fyysisen iPadin Safari-versio voi vaikuttaa eleisiin, joten laitteen testi on edelleen tarpeen.
+Versio **1.1.6** näkyy pelin yläpalkissa. iPadin kaksoisnapautuszoomausta estetään CSS:n lisäksi kosketustapahtumien varmistuksella. Nipistyszoomaus säilyy. Fyysisen iPadin Safari-versio voi vaikuttaa eleisiin, joten laitteen testi on edelleen tarpeen.
 
 Noppien 0,65 sekunnin heittoanimaatio on aina päällä, jotta jokainen heitto on helppo havaita. Aiempi animaatiokytkin ja sen tallennettu asetus eivät enää vaikuta heittoihin.
 

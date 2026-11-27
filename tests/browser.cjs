@@ -18,7 +18,7 @@ async function verifyDoubleTapGuard(page) {
     return {first,second,pinch,afterPinch};
   });
   assert.deepEqual(canceled,{first:false,second:true,pinch:false,afterPinch:false});
-  assert.equal(await page.locator('#app-version').textContent(),'v1.1.5');
+  assert.equal(await page.locator('#app-version').textContent(),'v1.1.6');
 }
 (async()=>{
   await fs.mkdir('test-results',{recursive:true});
@@ -66,6 +66,7 @@ async function verifyDoubleTapGuard(page) {
         localStorage.setItem('etanaralli-game-v1',JSON.stringify(s));
       },{original,phase});
       await page.reload();
+      assert.deepEqual(await page.locator('.race-space .racer').evaluateAll(racers=>racers.map(racer=>({position:Number(racer.closest('[data-position]').dataset.position),left:getComputedStyle(racer.querySelector('svg')).transform.startsWith('matrix(-1')})).filter(r=>r.left!==(r.position>=7&&r.position<=13))),[],'snails must face the direction of their track row');
       assert.ok(await page.evaluate(()=>[...document.querySelectorAll('.dice-pair .die')].every(die=>getComputedStyle(die).backgroundColor===getComputedStyle(document.querySelector('.turn-label > span')).backgroundColor)),'rolled dice must match current player color');
       const problems=await page.evaluate(()=>[...document.querySelectorAll('.race-panel,.ladder-panel,.player-card,.turn-console,.log-rung,.event-strip,.console-main,.console-bottom')].filter(el=>{const r=el.getBoundingClientRect();return r.bottom>innerHeight+1||r.top<0||el.scrollHeight>el.clientHeight+2;}).map(el=>({name:el.className,scroll:el.scrollHeight,client:el.clientHeight})));
       assert.deepEqual(problems,[],`${width}x${height} ${phase}`);
